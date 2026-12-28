@@ -16,10 +16,12 @@ import (
 
 const (
 	maxDepth = 200
-	// maxNodes caps the expanded size of a value. Shared references are
-	// written out once per use when re-encoded, so a small input could
-	// otherwise expand exponentially. Real vroom.be pages stay far below.
-	maxNodes = 2_000_000
+	// maxExpanded caps the expanded size of a value in bytes of input JSON
+	// (each element counts its own raw length once per use). Shared
+	// references are written out once per use when re-encoded, so a small
+	// input could otherwise expand exponentially. Real vroom.be pages, up to
+	// about 1 MB, stay far below.
+	maxExpanded = 64 << 20
 )
 
 // marshal is replaced in tests.
@@ -28,7 +30,7 @@ var marshal = json.Marshal
 type decoder struct {
 	raw   []json.RawMessage
 	memo  map[int]any
-	size  map[int]int  // expanded node count per index, saturated at maxNodes+1
+	size  map[int]int  // expanded size per index (see maxExpanded)
 	state map[int]bool // true while an index is being decoded (cycle guard)
 }
 
@@ -54,8 +56,10 @@ func (d *decoder) child(i, depth int, total *int) (any, error) {
 	}
 	if i >= 0 {
 		*total += d.size[i]
+	} else {
+		*total++ // a sentinel such as undefined still takes a slot
 	}
-	if *total > maxNodes {
+	if *total > maxExpanded {
 		return nil, errors.New("devalue: value too large when expanded")
 	}
 	return v, nil
@@ -80,7 +84,7 @@ func (d *decoder) value(i, depth int) (any, error) {
 	d.state[i] = true
 	defer delete(d.state, i)
 
-	total := 1
+	total := len(d.raw[i])
 	v, err := d.decode(d.raw[i], depth, &total)
 	if err != nil {
 		return nil, err
