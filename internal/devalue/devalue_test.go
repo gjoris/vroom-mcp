@@ -159,3 +159,17 @@ var errTest = jsonErr("test")
 type jsonErr string
 
 func (e jsonErr) Error() string { return string(e) }
+
+// Shared references expand when re-encoded; 40 levels of [i+1,i+1] would be
+// 2^40 nodes. Decoding must refuse it quickly instead of running forever.
+func TestUnflattenRefusesExponentialExpansion(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("[")
+	for i := 0; i < 40; i++ {
+		b.WriteString("[" + itoa(i+1) + "," + itoa(i+1) + "],")
+	}
+	b.WriteString(`"leaf"]`)
+	if _, err := Unflatten(json.RawMessage(b.String())); err == nil || !strings.Contains(err.Error(), "too large") {
+		t.Fatalf("expected size error, got %v", err)
+	}
+}
