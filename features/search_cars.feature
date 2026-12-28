@@ -183,6 +183,24 @@ Feature: Searching cars
     And "truncated" is absent
     And the site was asked for "/nl/aanbod/__data.json?fuel_type=2&page=2&per_page=100"
 
+  Scenario Outline: The title does not repeat make and model from the version
+    Given the site has a car "<make>" "<model>" with version "<version>"
+    When I call "search_cars" with:
+      """
+      {"query": "zz"}
+      """
+    Then the call succeeds
+    And "cars.0.title" is "<title>"
+    And "cars.0.version" is "<version>"
+
+    Examples:
+      | make     | model    | version                             | title                                    |
+      | DFSK     | Seres 3  | DFSK Seres 3 full electric zz       | DFSK Seres 3 full electric zz            |
+      | Mercedes | EQA      | EQA 250+ zz                         | Mercedes EQA 250+ zz                     |
+      | Kia      | EV3      | Kia EV3 GT-Line zz                  | Kia EV3 GT-Line zz                       |
+      | Kia      | EV3      | EV3zz Earth                         | Kia EV3 EV3zz Earth                      |
+      | Kia      | EV3      | kia ev3 zz                          | Kia EV3 zz                               |
+
   Scenario: Cars that share a dedup key are flagged
     Given the site has 2 extra electric cars from "Bulk Dealer" in 2500
     When I call "search_cars" with:

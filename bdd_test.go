@@ -207,6 +207,14 @@ func initScenario(sc *godog.ScenarioContext) {
 	sc.Step(`^the site answers HTTP (\d+)$`, func(code int) { w.site.status = code })
 	sc.Step(`^searches read at most (\d+) pages? of results$`, func(n int) { w.svc.MaxPages = n })
 	sc.Step(`^the site has (\d+) extra electric cars from "([^"]*)" in (\d+)$`, w.extraCars)
+	sc.Step(`^the site has a car "([^"]*)" "([^"]*)" with version "([^"]*)"$`, func(mk, model, version string) {
+		w.site.listings = append(w.site.listings, map[string]any{
+			"id": 4000.0, "slug": "title-test", "version": version, "price_f": "20 000", "mileage_f": "1 000",
+			"brand": map[string]any{"name": mk}, "car_model": map[string]any{"name": model},
+			"fuel_type": map[string]any{"id": 2.0}, "vehicle_status": map[string]any{"id": 2.0},
+			"company": map[string]any{"name": "Dealer", "postal_code": "2500"},
+		})
+	})
 	sc.Step(`^I list the tools$`, w.listTools)
 	sc.Step(`^the tools are "([^"]*)"$`, func(want string) error {
 		if got := strings.Join(w.tools, ","); got != want {
