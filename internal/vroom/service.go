@@ -22,6 +22,7 @@ const (
 	defaultLimit    = 25
 	maxLimit        = 100
 	brandsTTL       = 24 * time.Hour
+	maxSlugs        = 20000
 )
 
 // Service implements the MCP tools on top of a Client.
@@ -219,7 +220,7 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 		if !containsAll(strings.ToLower(c.Make+" "+c.Model+" "+c.Version), words) {
 			continue
 		}
-		if (p.YearMin > 0 && c.Year < p.YearMin) || (p.YearMax > 0 && (c.Year == 0 || c.Year > p.YearMax)) {
+		if (p.YearMin > 0 && c.Year < p.YearMin && !(c.Year == 0 && c.Condition == "new")) || (p.YearMax > 0 && (c.Year == 0 || c.Year > p.YearMax)) {
 			continue
 		}
 		if c.SellerType == "private" && !p.IncludePrivate {
@@ -357,7 +358,7 @@ func (s *Service) brandSlug(ctx context.Context, brand string) (string, error) {
 		m := map[string]string{}
 		names := map[string]string{}
 		for _, b := range lp.AvailableFilters.Brands {
-			if b.Slug != "" {
+			if slugRe.MatchString(b.Slug) {
 				m[makeKey(b.Name)] = b.Slug
 				m[makeKey(b.Slug)] = b.Slug
 				names[b.Slug] = b.Name
@@ -416,13 +417,13 @@ func fold(s string) string {
 }
 
 func (s *Service) remember(id int, slug string) {
-	if slug == "" {
+	if !slugRe.MatchString(slug) {
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.slugs == nil {
-		s.slugs = map[int]string{}
+	if s.slugs == nil || len(s.slugs) >= maxSlugs {
+		s.slugs = map[int]string{} // start over rather than grow without bound
 	}
 	s.slugs[id] = slug
 }
