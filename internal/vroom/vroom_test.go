@@ -138,7 +138,7 @@ func TestHeatPumpRules(t *testing.T) {
 	}{
 		{"Audi", "Q6", "e-tron quattro", 2025, "Electric", "yes", "model rule", ""},
 		{"Audi", "SQ8", "Sportback e-tron", 2023, "Electric", "yes", "model rule", ""},
-		{"Audi", "e-tron", "55 quattro", 2021, "Electric", "yes", "model rule", ""},
+		{"Audi", "e-tron", "55 quattro", 2021, "Electric", "unknown", "listing", ""},
 		{"Audi", "e-tron", "55 quattro", 2023, "Electric", "unknown", "listing", ""},
 		{"Audi", "e-tron GT", "quattro", 2022, "Electric", "yes", "model rule", ""},
 		{"Audi", "A6", "Avant e-tron", 2025, "Electric", "yes", "model rule", ""},
