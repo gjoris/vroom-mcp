@@ -30,10 +30,11 @@ type Service struct {
 	// MaxPages caps how many result pages (100 cars each) one search reads.
 	MaxPages int
 
-	mu       sync.Mutex
-	slugs    map[int]string // listing id -> slug, learned from searches
-	brands   map[string]string
-	brandsAt time.Time
+	mu         sync.Mutex
+	slugs      map[int]string    // listing id -> slug, learned from searches
+	brands     map[string]string // makeKey -> slug
+	brandNames map[string]string // slug -> name
+	brandsAt   time.Time
 }
 
 // SearchParams are the search_cars arguments.
@@ -320,7 +321,8 @@ func (s *Service) getData(ctx context.Context, path string, q url.Values, out an
 }
 
 // brandSlug maps a brand name to the site's URL slug, using the brand list
-// of the offer page (cached for a day).
+// of the offer page (cached for a day). Spelling, accents, spaces and
+// punctuation do not matter, and common aliases are accepted.
 func (s *Service) brandSlug(ctx context.Context, brand string) (string, error) {
 	s.mu.Lock()
 	fresh := s.brands != nil && s.C.now().Sub(s.brandsAt) < brandsTTL
@@ -331,25 +333,61 @@ func (s *Service) brandSlug(ctx context.Context, brand string) (string, error) {
 			return "", err
 		}
 		m := map[string]string{}
+		names := map[string]string{}
 		for _, b := range lp.AvailableFilters.Brands {
 			if b.Slug != "" {
-				m[fold(b.Name)] = b.Slug
-				m[fold(b.Slug)] = b.Slug
+				m[makeKey(b.Name)] = b.Slug
+				m[makeKey(b.Slug)] = b.Slug
+				names[b.Slug] = b.Name
 			}
 		}
 		s.mu.Lock()
-		s.brands, s.brandsAt = m, s.C.now()
+		s.brands, s.brandNames, s.brandsAt = m, names, s.C.now()
 		s.mu.Unlock()
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if slug, ok := s.brands[fold(brand)]; ok {
+	key := makeKey(brand)
+	if alias, ok := makeAliases[key]; ok {
+		key = alias
+	}
+	if slug, ok := s.brands[key]; ok && key != "" {
 		return slug, nil
+	}
+	var close []string
+	for _, name := range s.brandNames {
+		k := makeKey(name)
+		if len(key) >= 2 && (strings.HasPrefix(k, key) || strings.HasPrefix(key, k)) {
+			close = append(close, name)
+		}
+	}
+	if len(close) > 0 {
+		sort.Strings(close)
+		return "", fmt.Errorf("unknown make %q on vroom.be; did you mean %s?", brand, strings.Join(close, ", "))
 	}
 	return "", fmt.Errorf("unknown make %q on vroom.be", brand)
 }
 
-var foldReplacer = strings.NewReplacer("š", "s", "ë", "e", "é", "e", "è", "e", "ö", "o", "ü", "u", "ä", "a", "ç", "c", "-", " ", "_", " ")
+// makeAliases maps other spellings (as makeKey) to the site's own name.
+var makeAliases = map[string]string{
+	"mercedesbenz": "mercedes",
+	"vw":           "volkswagen",
+	"ds":           "dsautomobiles",
+	"rangerover":   "landrover",
+}
+
+// makeKey folds a make name to lower-case letters and digits only.
+func makeKey(s string) string {
+	var b strings.Builder
+	for _, r := range fold(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+var foldReplacer = strings.NewReplacer("š", "s", "ž", "z", "č", "c", "ë", "e", "é", "e", "è", "e", "ê", "e", "ö", "o", "ô", "o", "ü", "u", "û", "u", "ä", "a", "à", "a", "á", "a", "â", "a", "í", "i", "ï", "i", "ç", "c", "-", " ", "_", " ")
 
 func fold(s string) string {
 	return strings.Join(strings.Fields(foldReplacer.Replace(strings.ToLower(strings.TrimSpace(s)))), " ")
