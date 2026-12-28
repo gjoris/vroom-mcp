@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -168,5 +169,52 @@ func TestConcurrentGetsShareOneRequest(t *testing.T) {
 	}
 	if hits.Load() != 1 {
 		t.Fatalf("hits %d", hits.Load())
+	}
+}
+
+func TestRedirectToPlainHTTPIsRefused(t *testing.T) {
+	c := NewClient()
+	req := httptest.NewRequest("GET", "http://www.vroom.be/nl/aanbod", nil)
+	if err := c.sameHost(req, nil); err == nil {
+		t.Fatal("https to http redirect accepted")
+	}
+}
+
+func TestWaitingForTheLockStopsOnCancel(t *testing.T) {
+	release := make(chan struct{})
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) { <-release })
+	go func() { _, _ = c.Get(context.Background(), "/slow", nil) }()
+	time.Sleep(100 * time.Millisecond) // the first request holds the lock
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	if _, err := c.Get(ctx, "/other", nil); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("got %v", err)
+	}
+	close(release)
+}
+
+func TestCacheIsBounded(t *testing.T) {
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {})
+	c.MinInterval = 0
+	now := time.Unix(1000, 0)
+	c.now = func() time.Time { return now }
+	for i := 0; i < maxCacheEntries+10; i++ {
+		if _, err := c.Get(context.Background(), "/p", url.Values{"i": {strconv.Itoa(i)}}); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(time.Millisecond)
+	}
+	if n := len(c.cache); n > maxCacheEntries {
+		t.Fatalf("cache holds %d entries", n)
+	}
+	if _, ok := c.cached(c.BaseURL + "/p?i=" + strconv.Itoa(maxCacheEntries+9)); !ok {
+		t.Fatal("newest entry was evicted")
+	}
+	now = now.Add(time.Hour) // all expired: the next store purges them
+	if _, err := c.Get(context.Background(), "/fresh", nil); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(c.cache); n != 1 {
+		t.Fatalf("expired entries kept: %d", n)
 	}
 }
