@@ -1,0 +1,62 @@
+[
+ {
+  "id": 0,
+  "name": "Kia",
+  "slug": "kia",
+  "listings_count": 1
+ },
+ {
+  "id": 1,
+  "name": "Volkswagen",
+  "slug": "volkswagen",
+  "listings_count": 1
+ },
+ {
+  "id": 2,
+  "name": "Tesla",
+  "slug": "tesla",
+  "listings_count": 1
+ },
+ {
+  "id": 3,
+  "name": "Hyundai",
+  "slug": "hyundai",
+  "listings_count": 1
+ },
+ {
+  "id": 4,
+  "name": "Škoda",
+  "slug": "skoda",
+  "listings_count": 1
+ },
+ {
+  "id": 5,
+  "name": "Renault",
+  "slug": "renault",
+  "listings_count": 1
+ },
+ {
+  "id": 6,
+  "name": "Nissan",
+  "slug": "nissan",
+  "listings_count": 1
+ },
+ {
+  "id": 7,
+  "name": "Mercedes-Benz",
+  "slug": "mercedes-benz",
+  "listings_count": 1
+ },
+ {
+  "id": 8,
+  "name": "Lynk & Co",
+  "slug": "lynk-co",
+  "listings_count": 1
+ },
+ {
+  "id": 9,
+  "name": "",
+  "slug": "",
+  "listings_count": 1
+ }
+]

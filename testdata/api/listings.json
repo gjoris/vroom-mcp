@@ -1,0 +1,506 @@
+[
+ {
+  "id": 1001,
+  "slug": "kia-ev3-earth-81-kwh-1001",
+  "version": "Earth 81,4 kWh",
+  "price_f": "29 990",
+  "last_price": 31990,
+  "mileage_f": "12 500",
+  "first_registration_date": "2025-03-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001001-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1001,
+   "name": "Kia",
+   "slug": "kia"
+  },
+  "car_model": {
+   "id": 1001,
+   "name": "EV3"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1001/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 1,
+   "name": "Garage Noord",
+   "slug": "garage-noord",
+   "street": "Hoogveldweg,",
+   "street_number": "91",
+   "postal_code": "2500",
+   "city": "Lier",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ },
+ {
+  "id": 1002,
+  "slug": "volkswagen-id-3-pro-58-kwh-1002",
+  "version": "Pro 58 kWh",
+  "price_f": "24 950",
+  "last_price": 24950,
+  "mileage_f": "45 000",
+  "first_registration_date": "2022-06-15T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001002-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1002,
+   "name": "Volkswagen",
+   "slug": "volkswagen"
+  },
+  "car_model": {
+   "id": 1002,
+   "name": "ID.3"
+  },
+  "label": {
+   "id": 10,
+   "name": "My Way",
+   "logo": "my-way.png"
+  },
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1002/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 2,
+   "name": "Auto Zuid",
+   "slug": "auto-zuid",
+   "street": "Teststraat",
+   "street_number": "1",
+   "postal_code": "2800",
+   "city": "Mechelen",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ },
+ {
+  "id": 1003,
+  "slug": "tesla-model-3-long-range-1003",
+  "version": "Long Range",
+  "price_f": "31 500",
+  "last_price": null,
+  "mileage_f": "60 000",
+  "first_registration_date": "2021-09-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001003-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1003,
+   "name": "Tesla",
+   "slug": "tesla"
+  },
+  "car_model": {
+   "id": 1003,
+   "name": "Model 3"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1003/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 9,
+   "name": "Autohero",
+   "slug": "autohero",
+   "city": "Thuislevering",
+   "phone": "+32460000000",
+   "phone_visible": true,
+   "rating": 4.2
+  }
+ },
+ {
+  "id": 1004,
+  "slug": "hyundai-kona-electric-1004",
+  "version": "Electric 64 kWh",
+  "price_f": "27 000",
+  "last_price": null,
+  "mileage_f": "30 000",
+  "first_registration_date": "2023-01-10T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001004-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1004,
+   "name": "Hyundai",
+   "slug": "hyundai"
+  },
+  "car_model": {
+   "id": 1004,
+   "name": "Kona"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1004/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 3,
+   "name": "Gent Cars",
+   "slug": "gent-cars",
+   "street": "Teststraat",
+   "street_number": "1",
+   "postal_code": "9000",
+   "city": "Gent",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ },
+ {
+  "id": 1005,
+  "slug": "skoda-enyaq-85-1005",
+  "version": "85",
+  "price_f": "45 990",
+  "last_price": null,
+  "mileage_f": "5",
+  "first_registration_date": "0001-01-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001005-1111-4111-8111-111111111111",
+  "is_new": true,
+  "brand": {
+   "id": 1005,
+   "name": "Škoda",
+   "slug": "skoda"
+  },
+  "car_model": {
+   "id": 1005,
+   "name": "Enyaq"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 1,
+   "name": "New"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1005/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 4,
+   "name": "Heist Motors",
+   "slug": "heist-motors",
+   "street": "Teststraat",
+   "street_number": "1",
+   "postal_code": "2220",
+   "city": "Heist-op-den-Berg",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ },
+ {
+  "id": 1006,
+  "slug": "volkswagen-golf-tsi-1006",
+  "version": "1.5 TSI",
+  "price_f": "19 990",
+  "last_price": null,
+  "mileage_f": "80 000",
+  "first_registration_date": "2019-05-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001006-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1006,
+   "name": "Volkswagen",
+   "slug": "volkswagen"
+  },
+  "car_model": {
+   "id": 1006,
+   "name": "Golf"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 3,
+   "name": "Gasoline"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1006/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 1,
+   "name": "Garage Noord",
+   "slug": "garage-noord",
+   "street": "Hoogveldweg,",
+   "street_number": "91",
+   "postal_code": "2500",
+   "city": "Lier",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ },
+ {
+  "id": 1007,
+  "slug": "renault-r-5-1007",
+  "version": "Techno",
+  "price_f": "26 500",
+  "last_price": null,
+  "mileage_f": "10 000",
+  "first_registration_date": "2025-01-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001007-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1007,
+   "name": "Renault",
+   "slug": "renault"
+  },
+  "car_model": {
+   "id": 1007,
+   "name": "R 5"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1007/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": null
+ },
+ {
+  "id": 1008,
+  "slug": "nissan-leaf-1008",
+  "version": "40 kWh",
+  "price_f": "14 990",
+  "last_price": null,
+  "mileage_f": "70 000",
+  "first_registration_date": "2019-02-01T00:00:00Z",
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "carpass_url": "https://public.car-pass.be/vhr/00001008-1111-4111-8111-111111111111",
+  "is_new": false,
+  "brand": {
+   "id": 1008,
+   "name": "Nissan",
+   "slug": "nissan"
+  },
+  "car_model": {
+   "id": 1008,
+   "name": "Leaf"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1008/1.jpg",
+    "label": ""
+   }
+  ],
+  "company": {
+   "id": 5,
+   "name": "Leuven EV",
+   "slug": "leuven-ev",
+   "street": "Teststraat",
+   "street_number": "1",
+   "postal_code": "3000",
+   "city": "Leuven",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": false,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  }
+ }
+]

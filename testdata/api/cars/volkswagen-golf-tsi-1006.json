@@ -1,0 +1,104 @@
+{
+ "listing": {
+  "id": 1006,
+  "slug": "volkswagen-golf-tsi-1006",
+  "title": "1.5 TSI Volkswagen Golf",
+  "version": "1.5 TSI",
+  "price": 19990,
+  "price_excl_tax": 16520.66,
+  "last_price": null,
+  "is_vat_deductible": false,
+  "description": "Geen 360 camera aanwezig. Garantie: 6 maanden",
+  "description_translated": [],
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1006/1.jpg",
+    "label": ""
+   },
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1006/1.jpg",
+    "label": ""
+   },
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1006/1.jpg",
+    "label": ""
+   }
+  ],
+  "listing_url": "https://www.vroom.be/nl/tweedehands-autos/volkswagen-golf-tsi-1006",
+  "external_ref_id": "ref-1006",
+  "first_registration_date": "2019-05-01T00:00:00Z",
+  "mileage": 80000,
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "number_of_doors": 5,
+  "carpass_url": "https://public.car-pass.be/vhr/00001006-1111-4111-8111-111111111111",
+  "vin": "",
+  "options": "{\"Exterior\": [{\"name\": \"Trekhaak\"}]}",
+  "created": "2026-11-01T10:00:00Z",
+  "last_modified": "2026-12-27T10:00:00Z",
+  "warranty_months": 0,
+  "is_new": false,
+  "is_published": true,
+  "days_online": 57,
+  "price_history": [],
+  "company": {
+   "id": 1,
+   "name": "Garage Noord",
+   "slug": "garage-noord",
+   "street": "Hoogveldweg,",
+   "street_number": "91",
+   "postal_code": "2500",
+   "city": "Lier",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  },
+  "brand": {
+   "id": 1006,
+   "name": "Volkswagen",
+   "slug": "volkswagen"
+  },
+  "car_model": {
+   "id": 1006,
+   "name": "Golf"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 3,
+   "name": "Gasoline"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "int_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "user": {
+   "id": 1,
+   "email": "uploader@example.invalid"
+  },
+  "rec_score": 85
+ },
+ "moreListings": [],
+ "visible": false
+}
