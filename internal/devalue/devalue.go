@@ -14,7 +14,13 @@ import (
 	"strconv"
 )
 
-const maxDepth = 200
+const (
+	maxDepth = 200
+	// maxNodes caps the expanded size of a value. Shared references are
+	// written out once per use when re-encoded, so a small input could
+	// otherwise expand exponentially. Real vroom.be pages stay far below.
+	maxNodes = 2_000_000
+)
 
 // marshal is replaced in tests.
 var marshal = json.Marshal
@@ -22,6 +28,7 @@ var marshal = json.Marshal
 type decoder struct {
 	raw   []json.RawMessage
 	memo  map[int]any
+	size  map[int]int  // expanded node count per index, saturated at maxNodes+1
 	state map[int]bool // true while an index is being decoded (cycle guard)
 }
 
@@ -35,8 +42,23 @@ func Unflatten(data json.RawMessage) (any, error) {
 	if len(raw) == 0 {
 		return nil, errors.New("devalue: empty value list")
 	}
-	d := &decoder{raw: raw, memo: map[int]any{}, state: map[int]bool{}}
+	d := &decoder{raw: raw, memo: map[int]any{}, size: map[int]int{}, state: map[int]bool{}}
 	return d.value(0, 0)
+}
+
+// child decodes a referenced value and adds its expanded size to *total.
+func (d *decoder) child(i, depth int, total *int) (any, error) {
+	v, err := d.value(i, depth)
+	if err != nil {
+		return nil, err
+	}
+	if i >= 0 {
+		*total += d.size[i]
+	}
+	if *total > maxNodes {
+		return nil, errors.New("devalue: value too large when expanded")
+	}
+	return v, nil
 }
 
 func (d *decoder) value(i, depth int) (any, error) {
@@ -58,15 +80,17 @@ func (d *decoder) value(i, depth int) (any, error) {
 	d.state[i] = true
 	defer delete(d.state, i)
 
-	v, err := d.decode(d.raw[i], depth)
+	total := 1
+	v, err := d.decode(d.raw[i], depth, &total)
 	if err != nil {
 		return nil, err
 	}
 	d.memo[i] = v
+	d.size[i] = total
 	return v, nil
 }
 
-func (d *decoder) decode(raw json.RawMessage, depth int) (any, error) {
+func (d *decoder) decode(raw json.RawMessage, depth int, total *int) (any, error) {
 	trimmed := bytes.TrimSpace(raw)
 	switch {
 	case len(trimmed) > 0 && trimmed[0] == '{':
@@ -78,7 +102,7 @@ func (d *decoder) decode(raw json.RawMessage, depth int) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			if out[k], err = d.value(idx, depth+1); err != nil {
+			if out[k], err = d.child(idx, depth+1, total); err != nil {
 				return nil, err
 			}
 		}
@@ -88,7 +112,7 @@ func (d *decoder) decode(raw json.RawMessage, depth int) (any, error) {
 		_ = json.Unmarshal(trimmed, &arr)
 		var tag string
 		if len(arr) > 0 && json.Unmarshal(arr[0], &tag) == nil {
-			return d.tagged(tag, arr[1:], depth)
+			return d.tagged(tag, arr[1:], depth, total)
 		}
 		out := make([]any, len(arr))
 		for n, r := range arr {
@@ -96,7 +120,7 @@ func (d *decoder) decode(raw json.RawMessage, depth int) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			if out[n], err = d.value(idx, depth+1); err != nil {
+			if out[n], err = d.child(idx, depth+1, total); err != nil {
 				return nil, err
 			}
 		}
@@ -112,7 +136,7 @@ func (d *decoder) decode(raw json.RawMessage, depth int) (any, error) {
 
 // tagged decodes the typed forms ["Date", iso], ["Set", ...], ["Map", k, v, ...],
 // ["null", key, v, ...], ["Object", v], ["BigInt", s] and ["RegExp", src, flags].
-func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, error) {
+func (d *decoder) tagged(tag string, args []json.RawMessage, depth int, total *int) (any, error) {
 	switch tag {
 	case "Date", "BigInt", "RegExp":
 		var s string
@@ -125,7 +149,7 @@ func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, er
 		if err != nil {
 			return nil, err
 		}
-		return d.value(idx, depth+1)
+		return d.child(idx, depth+1, total)
 	case "Set":
 		out := make([]any, 0, len(args))
 		for _, r := range args {
@@ -133,7 +157,7 @@ func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, er
 			if err != nil {
 				return nil, err
 			}
-			v, err := d.value(idx, depth+1)
+			v, err := d.child(idx, depth+1, total)
 			if err != nil {
 				return nil, err
 			}
@@ -146,7 +170,7 @@ func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, er
 		}
 		out := map[string]any{}
 		for n := 0; n < len(args); n += 2 {
-			key, err := d.key(tag, args[n], depth)
+			key, err := d.key(tag, args[n], depth, total)
 			if err != nil {
 				return nil, err
 			}
@@ -154,7 +178,7 @@ func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, er
 			if err != nil {
 				return nil, err
 			}
-			if out[key], err = d.value(idx, depth+1); err != nil {
+			if out[key], err = d.child(idx, depth+1, total); err != nil {
 				return nil, err
 			}
 		}
@@ -166,7 +190,7 @@ func (d *decoder) tagged(tag string, args []json.RawMessage, depth int) (any, er
 
 // key reads a map key: a literal string for null-prototype objects, an index
 // to a string value for Maps.
-func (d *decoder) key(tag string, r json.RawMessage, depth int) (string, error) {
+func (d *decoder) key(tag string, r json.RawMessage, depth int, total *int) (string, error) {
 	if tag == "null" {
 		var s string
 		if json.Unmarshal(r, &s) != nil {
@@ -178,7 +202,7 @@ func (d *decoder) key(tag string, r json.RawMessage, depth int) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	v, err := d.value(idx, depth+1)
+	v, err := d.child(idx, depth+1, total)
 	if err != nil {
 		return "", err
 	}
