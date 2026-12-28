@@ -77,6 +77,7 @@ type DedupKeys struct {
 	VIN       string `json:"vin,omitempty"`
 	CarpassID string `json:"carpass_id,omitempty"`
 	Key       string `json:"key" jsonschema:"make|model|first registration month|km|price|dealer postcode, lower case"`
+	SharedBy  int    `json:"shared_by,omitempty" jsonschema:"set when this many cars read from vroom.be have the same key (identical stock): match on vin or carpass_id instead"`
 }
 
 // CarSummary is one search result.
@@ -241,6 +242,7 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 		}
 		matches = append(matches, c)
 	}
+	markSharedKeys(matches, items)
 	sortCars(matches, sortBy)
 	res.Total = len(matches)
 	if p.Offset < len(matches) {
@@ -254,10 +256,30 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 	if origin != nil {
 		res.Notes = append(res.Notes, "distance_km is a straight line from the postcode centroid to the dealer's postcode centroid")
 	}
+	for _, c := range matches {
+		if c.Dedup.SharedBy > 0 {
+			res.Notes = append(res.Notes, "some dedup keys are shared by several cars (identical stock at one dealer): prefer vin or carpass_id from get_car to match those")
+			break
+		}
+	}
 	if res.WithoutAddress > 0 {
 		res.Notes = append(res.Notes, fmt.Sprintf("%d cars were left out because the seller has no showroom address (home delivery, e.g. Autohero)", res.WithoutAddress))
 	}
 	return res, nil
+}
+
+// markSharedKeys sets SharedBy on cars whose dedup key occurs more than once
+// among all listings read, not only the matches.
+func markSharedKeys(cs []CarSummary, items []siteListItem) {
+	count := map[string]int{}
+	for _, it := range items {
+		count[summarize(it).Dedup.Key]++
+	}
+	for i := range cs {
+		if n := count[cs[i].Dedup.Key]; n > 1 {
+			cs[i].Dedup.SharedBy = n
+		}
+	}
 }
 
 func setInt(q url.Values, key string, v int) {
