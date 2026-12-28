@@ -180,3 +180,36 @@ func TestNumAcceptsStringsAndNull(t *testing.T) {
 		t.Fatal("ptrInt(nil)")
 	}
 }
+
+func TestFlagsHandlePreparedAndTrailingNegations(t *testing.T) {
+	cases := []struct {
+		eq, text string
+		f        feature
+		status   string
+	}{
+		{"Trekhaakvoorbereiding", "", towFeature, "unknown"},
+		{"Voorbereiding trekhaak", "", towFeature, "unknown"},
+		{"Towbar preparation", "", towFeature, "unknown"},
+		{"", "Trekhaak: nee", towFeature, "no"},
+		{"", "Trekhaak - niet aanwezig", towFeature, "no"},
+		{"", "warmtepomp niet aanwezig", heatPumpFeature, "no"},
+		{"", "Heat pump: not included", heatPumpFeature, "no"},
+		{"", "Geen schade, trekhaak", towFeature, "yes"},
+		{"", "zonder trekhaak", towFeature, "no"},
+		{"", "met trekhaak", towFeature, "yes"},
+		{"", "360 camera: neen", camFeature, "no"},
+	}
+	for _, c := range cases {
+		var eq []Equipment
+		if c.eq != "" {
+			eq = []Equipment{{"Exterior", c.eq}}
+		}
+		f := detectFlag(eq, []textSource{{"description", c.text}}, c.f)
+		if f.Status != c.status {
+			t.Errorf("%q/%q: %+v", c.eq, c.text, f)
+		}
+		if c.status == "unknown" && !strings.Contains(f.Note, "prepared") {
+			t.Errorf("%q: missing prepared note: %+v", c.eq, f)
+		}
+	}
+}
