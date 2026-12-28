@@ -173,3 +173,17 @@ func TestUnflattenRefusesExponentialExpansion(t *testing.T) {
 		t.Fatalf("expected size error, got %v", err)
 	}
 }
+
+// Few nodes can still be many bytes: a 1 MB string used 2^7 times would
+// re-encode to 128 MB.
+func TestUnflattenRefusesLargeExpandedBytes(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("[")
+	for i := 0; i < 7; i++ {
+		b.WriteString("[" + itoa(i+1) + "," + itoa(i+1) + "],")
+	}
+	b.WriteString(`"` + strings.Repeat("x", 1<<20) + `"]`)
+	if _, err := Unflatten(json.RawMessage(b.String())); err == nil || !strings.Contains(err.Error(), "too large") {
+		t.Fatalf("expected size error, got %v", err)
+	}
+}
