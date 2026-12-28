@@ -186,7 +186,7 @@ func details(l *siteListing) *CarDetails {
 	d.Dedup = dedup(d.VIN, l.CarpassURL, d.Make, d.Model, reg, l.Mileage, l.Price, d.Dealer.Postcode)
 
 	texts := []textSource{{"version", d.Version}, {"title", cleanText(l.Title, 300)}, {"description", d.Description}}
-	d.HeatPump = detectFlag(d.Equipment, texts, heatPumpRe, heatPumpNegRe)
+	d.HeatPump = heatPumpFlag(d.Make, d.Model, d.Version, d.Year, d.Fuel, d.Equipment, texts)
 	d.TowHitch = detectFlag(d.Equipment, texts, towRe, towNegRe)
 	d.Camera360 = detectFlag(d.Equipment, texts, camRe, camNegRe)
 	d.Battery = detectBattery(texts)
