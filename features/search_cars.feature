@@ -183,6 +183,28 @@ Feature: Searching cars
     And "truncated" is absent
     And the site was asked for "/nl/aanbod/__data.json?fuel_type=2&page=2&per_page=100"
 
+  Scenario: Cars that share a dedup key are flagged
+    Given the site has 2 extra electric cars from "Bulk Dealer" in 2500
+    When I call "search_cars" with:
+      """
+      {"make": "kia", "model": "niro"}
+      """
+    Then the call succeeds
+    And "total" is "2"
+    And "cars.0.dedup.key" is "kia|niro|2024-01|1000|20000|2500"
+    And "cars.0.dedup.shared_by" is "2"
+    And "cars.1.dedup.shared_by" is "2"
+    And "notes" contains "prefer vin or carpass_id"
+
+  Scenario: A unique dedup key is not flagged
+    When I call "search_cars" with:
+      """
+      {"make": "kia"}
+      """
+    Then the call succeeds
+    And "cars.0.dedup.shared_by" is absent
+    And "notes" is absent
+
   Scenario: Repeated searches are served from the cache
     When I call "search_cars" with:
       """
