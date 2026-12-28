@@ -59,6 +59,32 @@ Feature: Searching cars
     And the site was asked for "/nl/aanbod/__data.json?per_page=1"
     And the site was asked for "/nl/aanbod/skoda/__data.json?page=1&per_page=100"
 
+  Scenario Outline: Common spellings of a make resolve to the site's brand page
+    When I call "search_cars" with:
+      """
+      {"make": "<make>"}
+      """
+    Then the call succeeds
+    And the site was asked for "/nl/aanbod/<slug>/__data.json?page=1&per_page=100"
+
+    Examples:
+      | make          | slug           |
+      | Mercedes-Benz | mercedes       |
+      | mercedes benz | mercedes       |
+      | Lynk & Co     | lynkandco      |
+      | lynk&co       | lynkandco      |
+      | VW            | volkswagen     |
+      | DS            | ds-automobiles |
+      | Citroen       | citroen        |
+      | SKODA         | skoda          |
+
+  Scenario: An unknown make suggests close matches
+    When I call "search_cars" with:
+      """
+      {"make": "Merc"}
+      """
+    Then the call fails with "did you mean Mercedes"
+
   Scenario: A model can also match the version text
     When I call "search_cars" with:
       """
