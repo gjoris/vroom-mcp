@@ -29,8 +29,6 @@ var heatPumpRules = []heatPumpRule{
 		"Audi Benelux price list: https://media.audi.com/is/content/audi/country/nl/assets/pdf/prijslijsten/Prijslijst-Audi-Q6-e-tron-2508b.pdf"},
 	{"audi", regexp.MustCompile(`^s?q8\b`), 2023, 0, true,
 		"Audi DE price list: https://media.audi.com/is/content/audi/nemo/models/misc/pdf/my-2025/preislisten/preisliste_q8-suv-etron_q8-sportback-e-tron_sq8-suv-e-tron_sq8-sportback-e-tron.pdf"},
-	{"audi", regexp.MustCompile(`^e tron\b`), 2020, 2022, true,
-		"ADAC (standard 03/2020-07/2022): https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/audi/e-tron/ge/308817/"},
 	{"audi", regexp.MustCompile(`^[as]6\b`), 2025, 0, true,
 		"Audi DE price list (Belgian list not checked): https://emea-dam.audi.com/adobe/assets/urn:aaid:aem:cc182a26-a1cf-4198-a2ab-2eab8229dcdd/original/as/Audi_A6_e-tron_Preisliste_MJ26_ab_01.01.2026_DE.pdf"},
 	{"volkswagen", regexp.MustCompile(`^e transporter\b`), 2025, 0, true,
