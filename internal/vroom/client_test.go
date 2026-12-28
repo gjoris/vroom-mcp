@@ -79,8 +79,13 @@ func TestGetStopsWhenContextEndsDuringThrottle(t *testing.T) {
 	if _, err := c.Get(context.Background(), "/a", nil); err != nil {
 		t.Fatal(err)
 	}
+	// Cancel only once the client holds the lock and waits in the throttle,
+	// so the lock wait cannot see the cancellation first.
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	c.sleep = func(ctx context.Context, d time.Duration) error {
+		cancel()
+		return sleepCtx(ctx, d)
+	}
 	if _, err := c.Get(ctx, "/b", nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("got %v", err)
 	}
