@@ -59,7 +59,7 @@ func (r heatPumpRule) matches(carMake, text string, year int) bool {
 // negation first); otherwise a model rule for electric cars may say it is
 // standard, or that it is optional and must be asked.
 func heatPumpFlag(carMake, model, version string, year int, fuel string, eq []Equipment, texts []textSource) Flag {
-	f := detectFlag(eq, texts, heatPumpRe, heatPumpNegRe)
+	f := detectFlag(eq, texts, heatPumpFeature)
 	if f.Status != "unknown" || !strings.EqualFold(fuel, "electric") {
 		return f
 	}

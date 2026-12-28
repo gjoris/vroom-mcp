@@ -14,41 +14,67 @@ type Flag struct {
 	Note   string `json:"note,omitempty"`
 }
 
-var (
-	heatPumpWords = `(?:warmtepomp|heat[\s-]?pump|w[äa]rmepumpe|pompe\s+[àa]\s+chaleur)`
-	towWords      = `(?:trekhaak|towbar|tow\s*(?:bar|hitch)|trailer\s+hitch|attelage|crochet\s+d'attelage|anh[äa]ngerkupplung|anhängevorrichtung)`
-	camWords      = `(?:360\s*(?:°|graden|degrees?|-degree|degr[ée]s)?[\s-]*(?:camera|cam[ée]ra|view|kamera)|surround\s*view|area\s*view|top\s*view\s*camera|vision\s*360|camera\s*360)`
-	negWords      = `\b(?:zonder|geen|sans|ohne|without|no|kein(?:e)?|pas\s+de)\s+(?:\S+\s+){0,2}?`
+// feature holds the patterns for one piece of equipment.
+type feature struct {
+	pos      *regexp.Regexp // the item is named
+	negPre   *regexp.Regexp // "zonder trekhaak"
+	negPost  *regexp.Regexp // "trekhaak: nee", "warmtepomp niet aanwezig"
+	prepared *regexp.Regexp // "voorbereiding trekhaak", "trekhaakvoorbereiding"
+}
 
-	heatPumpRe    = regexp.MustCompile(`(?i)` + heatPumpWords)
-	heatPumpNegRe = regexp.MustCompile(`(?i)` + negWords + heatPumpWords)
-	towRe         = regexp.MustCompile(`(?i)` + towWords)
-	towNegRe      = regexp.MustCompile(`(?i)` + negWords + towWords)
-	camRe         = regexp.MustCompile(`(?i)` + camWords)
-	camNegRe      = regexp.MustCompile(`(?i)` + negWords + camWords)
+const (
+	// A negation may sit up to two words before the item, but not across
+	// punctuation ("Geen schade, trekhaak" is not a negation).
+	negBefore = `\b(?:zonder|geen|sans|ohne|without|no|kein(?:e)?|pas\s+de)\s+(?:[^\s,.;:!?]+\s+){0,2}?`
+	negAfter  = `\s*[:=-]?\s*(?:nee|neen|no|non|nein|niet\s+(?:aanwezig|voorzien|inbegrepen)|not\s+(?:included|available|fitted|present)|absent|ontbreekt)\b`
+	prepWords = `(?:voorbereid\w*|voorbereiding|prepar\w*|pr[ée]par\w*|pr[ée]-?[ée]quip\w*|vorbereit\w*)`
+)
+
+func newFeature(words string) feature {
+	w := `\b` + words + `\b`
+	return feature{
+		pos:      regexp.MustCompile(`(?i)` + w),
+		negPre:   regexp.MustCompile(`(?i)` + negBefore + w),
+		negPost:  regexp.MustCompile(`(?i)` + w + negAfter),
+		prepared: regexp.MustCompile(`(?i)` + prepWords + `\s+(?:[^\s,.;:!?]+\s+){0,2}?` + w + `|` + `\b` + words + `\s*-?\s*` + prepWords),
+	}
+}
+
+var (
+	heatPumpFeature = newFeature(`(?:warmtepomp|heat[\s-]?pump|w[äa]rmepumpe|pompe\s+[àa]\s+chaleur)`)
+	towFeature      = newFeature(`(?:trekhaak|towbar|tow\s*(?:bar|hitch)|trailer\s+hitch|attelage|crochet\s+d'attelage|anh[äa]ngerkupplung|anhängevorrichtung)`)
+	camFeature      = newFeature(`(?:360\s*(?:°|graden|degrees?|-degree|degr[ée]s)?[\s-]*(?:camera|cam[ée]ra|view|kamera)|surround\s*view|area\s*view|top\s*view\s*camera|vision\s*360|camera\s*360)`)
 )
 
 type textSource struct{ source, text string }
 
 // detectFlag looks for a feature in the equipment list first, then in the
-// listing texts. An explicit negation ("zonder trekhaak") gives "no";
-// nothing found gives "unknown", because the site's equipment list is
-// often incomplete.
-func detectFlag(eq []Equipment, texts []textSource, pos, neg *regexp.Regexp) Flag {
+// listing texts. An explicit negation ("zonder trekhaak", "trekhaak: nee")
+// gives "no"; a prepared-only item stays "unknown" with a note; nothing
+// found gives "unknown", because the site's equipment list is often
+// incomplete.
+func detectFlag(eq []Equipment, texts []textSource, f feature) Flag {
+	all := make([]textSource, 0, len(eq)+len(texts))
 	for _, e := range eq {
-		if neg.MatchString(e.Name) {
-			return Flag{Status: "no", Basis: "listing", Source: "equipment: " + e.Name}
-		}
-		if pos.MatchString(e.Name) {
-			return Flag{Status: "yes", Basis: "listing", Source: "equipment: " + e.Name}
-		}
+		all = append(all, textSource{"equipment", e.Name})
 	}
-	for _, t := range texts {
-		if m := neg.FindString(t.text); m != "" {
-			return Flag{Status: "no", Basis: "listing", Source: t.source + ": " + strings.TrimSpace(m)}
+	all = append(all, texts...)
+	for _, t := range all {
+		src := func(m string) string { return t.source + ": " + strings.TrimSpace(m) }
+		if m := f.prepared.FindString(t.text); m != "" {
+			return Flag{Status: "unknown", Basis: "listing", Source: src(m), Note: "only prepared for it; ask the dealer whether it is fitted"}
 		}
-		if m := pos.FindString(t.text); m != "" {
-			return Flag{Status: "yes", Basis: "listing", Source: t.source + ": " + strings.TrimSpace(m)}
+		if m := f.negPre.FindString(t.text); m != "" {
+			return Flag{Status: "no", Basis: "listing", Source: src(m)}
+		}
+		if m := f.negPost.FindString(t.text); m != "" {
+			return Flag{Status: "no", Basis: "listing", Source: src(m)}
+		}
+		if m := f.pos.FindString(t.text); m != "" {
+			if t.source == "equipment" {
+				m = t.text
+			}
+			return Flag{Status: "yes", Basis: "listing", Source: src(m)}
 		}
 	}
 	return Flag{Status: "unknown", Basis: "listing", Source: "not mentioned in the equipment list or the listing text"}

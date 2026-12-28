@@ -47,16 +47,16 @@ func TestParseOptions(t *testing.T) {
 }
 
 func TestDetectFlagNegatedEquipment(t *testing.T) {
-	f := detectFlag([]Equipment{{"Exterior", "Zonder trekhaak"}}, nil, towRe, towNegRe)
+	f := detectFlag([]Equipment{{"Exterior", "Zonder trekhaak"}}, nil, towFeature)
 	if f.Status != "no" {
 		t.Fatalf("%+v", f)
 	}
-	f = detectFlag(nil, []textSource{{"description", "Wagen zonder warmtepomp"}}, heatPumpRe, heatPumpNegRe)
+	f = detectFlag(nil, []textSource{{"description", "Wagen zonder warmtepomp"}}, heatPumpFeature)
 	if f.Status != "no" || f.Source != "description: zonder warmtepomp" {
 		t.Fatalf("%+v", f)
 	}
 	for _, s := range []string{"Surround view", "360° camera", "camera 360", "360-degree camera", "Area View"} {
-		if f := detectFlag(nil, []textSource{{"t", s}}, camRe, camNegRe); f.Status != "yes" {
+		if f := detectFlag(nil, []textSource{{"t", s}}, camFeature); f.Status != "yes" {
 			t.Errorf("%q: %+v", s, f)
 		}
 	}
