@@ -167,7 +167,7 @@ func details(l *siteListing) *CarDetails {
 	if d.Make == "" && d.Model == "" {
 		d.Title = cleanText(l.Title, 200)
 	} else {
-		d.Title = strings.TrimSpace(d.Make + " " + d.Model + " " + d.Version)
+		d.Title = title(d.Make, d.Model, d.Version)
 	}
 	if l.LastPrice != nil && *l.LastPrice > l.Price {
 		d.PreviousPriceEUR = *l.LastPrice
