@@ -105,6 +105,14 @@ Feature: Searching cars
     And the car ids are "1004,1002"
     And the site was asked for "/nl/aanbod/__data.json?budget_max=30000&budget_min=15000&mileage_max=50000&mileage_min=1000&page=1&per_page=100&vehicle_status=2"
 
+  Scenario: New cars without a registration date pass a minimum year
+    When I call "search_cars" with:
+      """
+      {"make": "skoda", "year_min": 2024}
+      """
+    Then the call succeeds
+    And the car ids are "1005"
+
   Scenario: New cars only
     When I call "search_cars" with:
       """

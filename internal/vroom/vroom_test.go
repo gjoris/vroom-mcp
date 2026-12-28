@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/gjoris/vroom-mcp/internal/devalue"
 )
 
 func TestParseNumber(t *testing.T) {
@@ -211,5 +214,37 @@ func TestFlagsHandlePreparedAndTrailingNegations(t *testing.T) {
 		if c.status == "unknown" && !strings.Contains(f.Note, "prepared") {
 			t.Errorf("%q: missing prepared note: %+v", c.eq, f)
 		}
+	}
+}
+
+func TestSlugsFromTheSiteAreChecked(t *testing.T) {
+	s := &Service{}
+	s.remember(7, "../../admin")
+	if _, ok := s.slugFor(7); ok {
+		t.Fatal("bad slug remembered")
+	}
+	for i := 0; i < maxSlugs+5; i++ {
+		s.remember(i+100, "car-"+strconv.Itoa(i))
+	}
+	if len(s.slugs) > maxSlugs {
+		t.Fatalf("slug map holds %d", len(s.slugs))
+	}
+}
+
+func TestBrandSlugsFromTheSiteAreChecked(t *testing.T) {
+	page := map[string]any{"availableFilters": map[string]any{"brands": []any{
+		map[string]any{"name": "Evil", "slug": "../x"}, map[string]any{"name": "Kia", "slug": "kia"},
+	}}}
+	c, _ := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		flat, _ := devalue.Flatten(page)
+		b, _ := json.Marshal(map[string]any{"type": "data", "nodes": []any{map[string]any{"type": "data", "data": flat}}})
+		_, _ = w.Write(b)
+	})
+	s := &Service{C: c}
+	if _, err := s.brandSlug(context.Background(), "Evil"); err == nil {
+		t.Fatal("unsafe brand slug accepted")
+	}
+	if slug, err := s.brandSlug(context.Background(), "kia"); err != nil || slug != "kia" {
+		t.Fatalf("%q %v", slug, err)
 	}
 }
