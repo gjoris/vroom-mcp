@@ -25,6 +25,7 @@ const (
 	DefaultUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 	maxResponseBytes = 16 << 20
+	maxCacheEntries  = 500
 )
 
 // Client is a throttled, caching HTTP client for __data.json pages.
@@ -35,7 +36,7 @@ type Client struct {
 	CacheTTL    time.Duration
 	HTTP        *http.Client
 
-	mu      sync.Mutex // serialises requests (throttle)
+	lock    chan struct{} // one request at a time (throttle); waiting honours ctx
 	last    time.Time
 	cacheMu sync.Mutex
 	cache   map[string]cacheEntry
@@ -56,6 +57,7 @@ func NewClient() *Client {
 		UserAgent:   DefaultUserAgent,
 		MinInterval: 1100 * time.Millisecond,
 		CacheTTL:    15 * time.Minute,
+		lock:        make(chan struct{}, 1),
 		cache:       map[string]cacheEntry{},
 		now:         time.Now,
 		sleep:       sleepCtx,
@@ -78,7 +80,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 // sameHost refuses redirects away from the site.
 func (c *Client) sameHost(req *http.Request, via []*http.Request) error {
 	base, _ := url.Parse(c.BaseURL)
-	if req.URL.Host != base.Host || len(via) > 5 {
+	if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > 5 {
 		return fmt.Errorf("vroom: refusing redirect to %s", req.URL.Redacted())
 	}
 	return nil
@@ -105,8 +107,12 @@ func (c *Client) Get(ctx context.Context, path string, query url.Values) ([]byte
 		return b, nil
 	}
 
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	select {
+	case c.lock <- struct{}{}:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	defer func() { <-c.lock }()
 	if b, ok := c.cached(u); ok { // filled while we waited
 		return b, nil
 	}
@@ -160,5 +166,19 @@ func (c *Client) store(u string, body []byte) {
 	}
 	c.cacheMu.Lock()
 	defer c.cacheMu.Unlock()
-	c.cache[u] = cacheEntry{body: body, expires: c.now().Add(c.CacheTTL)}
+	now := c.now()
+	if len(c.cache) >= maxCacheEntries {
+		oldest := ""
+		for k, e := range c.cache {
+			if now.After(e.expires) {
+				delete(c.cache, k)
+			} else if oldest == "" || e.expires.Before(c.cache[oldest].expires) {
+				oldest = k
+			}
+		}
+		if len(c.cache) >= maxCacheEntries {
+			delete(c.cache, oldest)
+		}
+	}
+	c.cache[u] = cacheEntry{body: body, expires: now.Add(c.CacheTTL)}
 }
