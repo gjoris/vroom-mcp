@@ -1,0 +1,107 @@
+{
+ "listing": {
+  "id": 1009,
+  "slug": "audi-q6-e-tron-performance-1009",
+  "title": "e-tron performance",
+  "version": "e-tron performance",
+  "price": 52990,
+  "price_excl_tax": 24785.12,
+  "last_price": null,
+  "is_vat_deductible": false,
+  "description": "",
+  "description_translated": [],
+  "images": [
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1001/1.jpg",
+    "label": ""
+   },
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1001/1.jpg",
+    "label": ""
+   },
+   {
+    "id": "",
+    "url": "https://cdn.example.invalid/1001/1.jpg",
+    "label": ""
+   }
+  ],
+  "listing_url": "https://www.vroom.be/nl/tweedehands-autos/audi-q6-e-tron-performance-1009",
+  "external_ref_id": "ref-1001",
+  "first_registration_date": "2025-04-01T00:00:00Z",
+  "mileage": 8000,
+  "engine_power_kw": 150,
+  "engine_power_hp": 204,
+  "number_of_doors": 5,
+  "carpass_url": "https://public.car-pass.be/vhr/00001009-1111-4111-8111-111111111111",
+  "vin": "",
+  "options": "",
+  "created": "2026-11-01T10:00:00Z",
+  "last_modified": "2026-12-27T10:00:00Z",
+  "warranty_months": 0,
+  "is_new": false,
+  "is_published": true,
+  "days_online": 57,
+  "price_history": [],
+  "company": {
+   "id": 1,
+   "name": "Garage Noord",
+   "slug": "garage-noord",
+   "street": "Hoogveldweg,",
+   "street_number": "91",
+   "postal_code": "2500",
+   "city": "Lier",
+   "country": "BE",
+   "phone": "+3230000000",
+   "phone_visible": true,
+   "finance_vat_number": "BE0123456789",
+   "primary_lead_email": "leads@example.invalid",
+   "crm_system": "x"
+  },
+  "brand": {
+   "id": 7,
+   "name": "Audi",
+   "slug": "audi"
+  },
+  "car_model": {
+   "id": 9,
+   "name": "Q6"
+  },
+  "label": null,
+  "fuel_type": {
+   "id": 2,
+   "name": "Electric"
+  },
+  "body_type": {
+   "id": 9,
+   "name": "SUV"
+  },
+  "transmission": {
+   "id": 1,
+   "name": "Automatic"
+  },
+  "vehicle_status": {
+   "id": 2,
+   "name": "Second hand"
+  },
+  "ext_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "int_main_color": {
+   "id": 1,
+   "name": "Black"
+  },
+  "user": {
+   "id": 1,
+   "email": "uploader@example.invalid"
+  },
+  "rec_score": 85,
+  "co2_emissions": 0,
+  "drivetrain": {
+   "id": 1,
+   "name": "Front"
+  }
+ }
+}

@@ -127,3 +127,42 @@ func TestServiceReportsChangedPageData(t *testing.T) {
 		t.Fatal("brand lookup: expected error")
 	}
 }
+
+func TestHeatPumpRules(t *testing.T) {
+	cases := []struct {
+		make, model, version string
+		year                 int
+		fuel                 string
+		status, basis, note  string
+	}{
+		{"Audi", "Q6", "e-tron quattro", 2025, "Electric", "yes", "model rule", ""},
+		{"Audi", "SQ8", "Sportback e-tron", 2023, "Electric", "yes", "model rule", ""},
+		{"Audi", "e-tron", "55 quattro", 2021, "Electric", "yes", "model rule", ""},
+		{"Audi", "e-tron", "55 quattro", 2023, "Electric", "unknown", "listing", ""},
+		{"Audi", "e-tron GT", "quattro", 2022, "Electric", "yes", "model rule", ""},
+		{"Audi", "A6", "Avant e-tron", 2025, "Electric", "yes", "model rule", ""},
+		{"Audi", "A6", "Avant 40 TDI", 2025, "Diesel", "unknown", "listing", ""},
+		{"Audi", "Q4", "45 e-tron", 2024, "Electric", "unknown", "model rule", "optional"},
+		{"Volkswagen", "ID.3", "Pro", 2023, "Electric", "unknown", "model rule", "optional"},
+		{"Volkswagen", "e-Transporter", "", 2025, "Electric", "yes", "model rule", ""},
+		{"Škoda", "Elroq", "85", 2025, "Electric", "unknown", "model rule", "optional"},
+		{"CUPRA", "Born", "58 kWh", 2024, "Electric", "unknown", "model rule", "optional"},
+		{"Renault", "R 5", "Iconic Cinq", 2025, "Electric", "yes", "model rule", ""},
+		{"Renault", "R 5", "Evolution", 2025, "Electric", "unknown", "listing", ""},
+		{"Renault", "R 4", "Evolution", 2025, "Electric", "yes", "model rule", ""},
+		{"Renault", "Megane", "E-Tech", 2023, "Electric", "unknown", "listing", ""},
+		{"Kia", "EV3", "Earth", 2025, "Electric", "unknown", "listing", ""},
+		{"Audi", "Q6", "e-tron", 0, "Electric", "unknown", "listing", ""},
+	}
+	for _, c := range cases {
+		f := heatPumpFlag(c.make, c.model, c.version, c.year, c.fuel, nil, nil)
+		if f.Status != c.status || f.Basis != c.basis || !strings.Contains(f.Note, c.note) {
+			t.Errorf("%s %s %s %d: %+v", c.make, c.model, c.version, c.year, f)
+		}
+	}
+	// A listing that says otherwise wins over a rule.
+	f := heatPumpFlag("Audi", "Q6", "e-tron", 2025, "Electric", nil, []textSource{{"description", "zonder warmtepomp"}})
+	if f.Status != "no" || f.Basis != "listing" {
+		t.Fatalf("%+v", f)
+	}
+}

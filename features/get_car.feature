@@ -119,3 +119,20 @@ Feature: Car details
       {"car": "kia-ev3-earth-81-kwh-1001"}
       """
     Then the call fails with "HTTP 500"
+
+  Scenario Outline: Model rules fill in a heat pump the dealer did not mention
+    When I call "get_car" with:
+      """
+      {"car": "<car>"}
+      """
+    Then the call succeeds
+    And "heat_pump.status" is "<status>"
+    And "heat_pump.basis" is "<basis>"
+    And "heat_pump.source" contains "<source>"
+
+    Examples:
+      | car                             | status  | basis      | source                              |
+      | audi-q6-e-tron-performance-1009 | yes     | model rule | standard on this model and year     |
+      | renault-r-5-1007                | yes     | model rule | renault5-prijslijst                 |
+      | kia-ev3-earth-81-kwh-1001       | yes     | listing    | description: warmtepomp             |
+      | volkswagen-golf-tsi-1006        | unknown | listing    | not mentioned                       |
