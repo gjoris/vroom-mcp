@@ -462,7 +462,7 @@ func summarize(it siteListItem) CarSummary {
 		Dealer:            dealer(it.Company),
 		SellerType:        sellerType(it.Company),
 	}
-	c.Title = strings.TrimSpace(c.Make + " " + c.Model + " " + c.Version)
+	c.Title = title(c.Make, c.Model, c.Version)
 	if it.LastPrice != nil && *it.LastPrice > price {
 		c.PreviousPriceEUR = *it.LastPrice
 	}
@@ -471,6 +471,19 @@ func summarize(it siteListItem) CarSummary {
 	}
 	c.Dedup = dedup("", it.CarpassURL, c.Make, c.Model, reg, km, price, c.Dealer.Postcode)
 	return c
+}
+
+// title joins make, model and version, dropping a make and/or model that
+// the dealer already repeated at the start of the version text.
+func title(mk, model, version string) string {
+	rest := version
+	for _, prefix := range []string{mk, model} {
+		if p := strings.TrimSpace(prefix); p != "" && len(rest) >= len(p) && strings.EqualFold(rest[:len(p)], p) &&
+			(len(rest) == len(p) || rest[len(p)] == ' ') {
+			rest = strings.TrimSpace(rest[len(p):])
+		}
+	}
+	return strings.Join(strings.Fields(mk+" "+model+" "+rest), " ")
 }
 
 func regDate(s string) (string, int) {
