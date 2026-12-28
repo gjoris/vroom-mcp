@@ -42,18 +42,6 @@
   "listings_count": 1
  },
  {
-  "id": 7,
-  "name": "Mercedes-Benz",
-  "slug": "mercedes-benz",
-  "listings_count": 1
- },
- {
-  "id": 8,
-  "name": "Lynk & Co",
-  "slug": "lynk-co",
-  "listings_count": 1
- },
- {
   "id": 9,
   "name": "",
   "slug": "",
@@ -63,6 +51,30 @@
   "id": 7,
   "name": "Audi",
   "slug": "audi",
+  "listings_count": 1
+ },
+ {
+  "id": 50,
+  "name": "Lynk&Co",
+  "slug": "lynkandco",
+  "listings_count": 1
+ },
+ {
+  "id": 51,
+  "name": "Mercedes",
+  "slug": "mercedes",
+  "listings_count": 1
+ },
+ {
+  "id": 52,
+  "name": "DS Automobiles",
+  "slug": "ds-automobiles",
+  "listings_count": 1
+ },
+ {
+  "id": 53,
+  "name": "Citroën",
+  "slug": "citroen",
   "listings_count": 1
  }
 ]
