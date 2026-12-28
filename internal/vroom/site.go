@@ -11,24 +11,24 @@ import (
 // accounts) is dropped while decoding.
 
 type named struct {
-	ID   int    `json:"id"`
+	ID   num    `json:"id"`
 	Name string `json:"name"`
 	Slug string `json:"slug"`
 }
 
 type siteCompany struct {
-	ID           int     `json:"id"`
-	Name         string  `json:"name"`
-	Slug         string  `json:"slug"`
-	Street       string  `json:"street"`
-	StreetNumber string  `json:"street_number"`
-	PostalCode   string  `json:"postal_code"`
-	City         string  `json:"city"`
-	Country      string  `json:"country"`
-	Phone        string  `json:"phone"`
-	PhoneVisible bool    `json:"phone_visible"`
-	VATNumber    string  `json:"finance_vat_number"`
-	Rating       float64 `json:"rating"`
+	ID           num    `json:"id"`
+	Name         string `json:"name"`
+	Slug         string `json:"slug"`
+	Street       string `json:"street"`
+	StreetNumber string `json:"street_number"`
+	PostalCode   string `json:"postal_code"`
+	City         string `json:"city"`
+	Country      string `json:"country"`
+	Phone        string `json:"phone"`
+	PhoneVisible bool   `json:"phone_visible"`
+	VATNumber    string `json:"finance_vat_number"`
+	Rating       num    `json:"rating"`
 }
 
 type siteImage struct {
@@ -36,15 +36,15 @@ type siteImage struct {
 }
 
 type siteListItem struct {
-	ID                    int          `json:"id"`
+	ID                    num          `json:"id"`
 	Slug                  string       `json:"slug"`
 	Version               string       `json:"version"`
 	PriceF                string       `json:"price_f"`
-	LastPrice             *int         `json:"last_price"`
+	LastPrice             *num         `json:"last_price"`
 	MileageF              string       `json:"mileage_f"`
 	FirstRegistrationDate string       `json:"first_registration_date"`
-	EnginePowerKW         int          `json:"engine_power_kw"`
-	EnginePowerHP         int          `json:"engine_power_hp"`
+	EnginePowerKW         num          `json:"engine_power_kw"`
+	EnginePowerHP         num          `json:"engine_power_hp"`
 	CarpassURL            string       `json:"carpass_url"`
 	IsNew                 bool         `json:"is_new"`
 	PriceIsDropping       bool         `json:"price_is_dropping"`
@@ -61,10 +61,10 @@ type siteListItem struct {
 }
 
 type listMeta struct {
-	Page       int `json:"page"`
-	PerPage    int `json:"per_page"`
-	TotalItems int `json:"total_items"`
-	TotalPages int `json:"total_pages"`
+	Page       num `json:"page"`
+	PerPage    num `json:"per_page"`
+	TotalItems num `json:"total_items"`
+	TotalPages num `json:"total_pages"`
 }
 
 type listPage struct {
@@ -87,18 +87,18 @@ type siteDescription struct {
 }
 
 type sitePrice struct {
-	Price     int    `json:"price"`
+	Price     num    `json:"price"`
 	CreatedAt string `json:"created_at"`
 }
 
 type siteListing struct {
-	ID                    int               `json:"id"`
+	ID                    num               `json:"id"`
 	Slug                  string            `json:"slug"`
 	Title                 string            `json:"title"`
 	Version               string            `json:"version"`
-	Price                 int               `json:"price"`
-	PriceExclTax          float64           `json:"price_excl_tax"`
-	LastPrice             *int              `json:"last_price"`
+	Price                 num               `json:"price"`
+	PriceExclTax          num               `json:"price_excl_tax"`
+	LastPrice             *num              `json:"last_price"`
 	VATDeductible         bool              `json:"is_vat_deductible"`
 	Description           string            `json:"description"`
 	Descriptions          []siteDescription `json:"description_translated"`
@@ -106,20 +106,20 @@ type siteListing struct {
 	ListingURL            string            `json:"listing_url"`
 	ExternalRef           string            `json:"external_ref_id"`
 	FirstRegistrationDate string            `json:"first_registration_date"`
-	Mileage               int               `json:"mileage"`
-	EnginePowerKW         int               `json:"engine_power_kw"`
-	EnginePowerHP         int               `json:"engine_power_hp"`
-	Doors                 int               `json:"number_of_doors"`
+	Mileage               num               `json:"mileage"`
+	EnginePowerKW         num               `json:"engine_power_kw"`
+	EnginePowerHP         num               `json:"engine_power_hp"`
+	Doors                 num               `json:"number_of_doors"`
 	CarpassURL            string            `json:"carpass_url"`
 	VIN                   string            `json:"vin"`
 	Options               string            `json:"options"`
 	Created               string            `json:"created"`
 	LastModified          string            `json:"last_modified"`
-	WarrantyMonths        int               `json:"warranty_months"`
-	CO2                   *int              `json:"co2_emissions"`
+	WarrantyMonths        num               `json:"warranty_months"`
+	CO2                   *num              `json:"co2_emissions"`
 	IsNew                 bool              `json:"is_new"`
 	IsPublished           bool              `json:"is_published"`
-	DaysOnline            int               `json:"days_online"`
+	DaysOnline            num               `json:"days_online"`
 	PriceHistory          []sitePrice       `json:"price_history"`
 	Company               *siteCompany      `json:"company"`
 	Brand                 named             `json:"brand"`
@@ -136,6 +136,44 @@ type siteListing struct {
 
 type detailPage struct {
 	Listing *siteListing `json:"listing"`
+}
+
+// num is a number field of the site. It also accepts a numeric string
+// ("0", "15 990", "26033.06"), and reads null, "", booleans or anything else
+// as 0, so one odd field cannot make a whole page unreadable.
+type num float64
+
+func (n *num) UnmarshalJSON(b []byte) error {
+	var v any
+	_ = json.Unmarshal(b, &v) // the outer document already parsed
+	switch t := v.(type) {
+	case float64:
+		*n = num(t)
+	case string:
+		clean := strings.NewReplacer(" ", "", "\u00a0", "", "\u202f", "").Replace(t)
+		f, _ := strconv.ParseFloat(clean, 64)
+		*n = num(f)
+	default:
+		*n = 0
+	}
+	return nil
+}
+
+// Int rounds to the nearest whole number.
+func (n num) Int() int {
+	if n < 0 {
+		return int(n - 0.5)
+	}
+	return int(n + 0.5)
+}
+
+// ptrInt turns a nullable site number into a nullable int.
+func ptrInt(n *num) *int {
+	if n == nil {
+		return nil
+	}
+	v := n.Int()
+	return &v
 }
 
 // parseNumber reads display numbers such as "36 990" or "48.024".

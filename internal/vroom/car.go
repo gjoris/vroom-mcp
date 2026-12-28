@@ -119,47 +119,47 @@ func (s *Service) Car(ctx context.Context, p CarParams) (*CarDetails, error) {
 		return nil, fmt.Errorf("car %q not found on vroom.be (sold or removed?)", slug)
 	}
 	l := dp.Listing
-	s.remember(l.ID, l.Slug)
+	s.remember(l.ID.Int(), l.Slug)
 	return details(l), nil
 }
 
 func details(l *siteListing) *CarDetails {
 	reg, year := regDate(l.FirstRegistrationDate)
 	d := &CarDetails{CarSummary: CarSummary{
-		ID:                strconv.Itoa(l.ID),
+		ID:                strconv.Itoa(l.ID.Int()),
 		URL:               listingURL(l.Slug),
 		Make:              l.Brand.Name,
 		Model:             l.CarModel.Name,
 		Version:           cleanText(l.Version, 200),
-		PriceEUR:          l.Price,
-		MileageKm:         l.Mileage,
+		PriceEUR:          l.Price.Int(),
+		MileageKm:         l.Mileage.Int(),
 		FirstRegistration: reg,
 		Year:              year,
-		PowerKW:           l.EnginePowerKW,
-		PowerHP:           l.EnginePowerHP,
+		PowerKW:           l.EnginePowerKW.Int(),
+		PowerHP:           l.EnginePowerHP.Int(),
 		Fuel:              l.FuelType.Name,
 		Body:              l.BodyType.Name,
 		Transmission:      l.Transmission.Name,
 		Color:             l.ExtColor.Name,
-		Condition:         condition(l.VehicleStatus.ID, l.IsNew),
+		Condition:         condition(l.VehicleStatus.ID.Int(), l.IsNew),
 		Programme:         labelName(l.Label),
 		CarpassURL:        l.CarpassURL,
 		Dealer:            dealer(l.Company),
 		SellerType:        sellerType(l.Company),
 	},
-		PriceExclVATEUR: l.PriceExclTax,
+		PriceExclVATEUR: float64(l.PriceExclTax),
 		VATDeductible:   l.VATDeductible,
 		VIN:             strings.ToUpper(strings.TrimSpace(l.VIN)),
 		ExternalRef:     l.ExternalRef,
-		Doors:           l.Doors,
+		Doors:           l.Doors.Int(),
 		Drivetrain:      l.Drivetrain.Name,
 		InteriorColor:   l.IntColor.Name,
-		CO2:             l.CO2,
+		CO2:             ptrInt(l.CO2),
 		Equipment:       parseOptions(l.Options),
 		Description:     description(l),
 		ListedSince:     l.Created,
 		UpdatedAt:       l.LastModified,
-		DaysOnline:      l.DaysOnline,
+		DaysOnline:      l.DaysOnline.Int(),
 	}
 	if d.Equipment == nil {
 		d.Equipment = []Equipment{}
@@ -169,8 +169,8 @@ func details(l *siteListing) *CarDetails {
 	} else {
 		d.Title = title(d.Make, d.Model, d.Version)
 	}
-	if l.LastPrice != nil && *l.LastPrice > l.Price {
-		d.PreviousPriceEUR = *l.LastPrice
+	if l.LastPrice != nil && l.LastPrice.Int() > l.Price.Int() {
+		d.PreviousPriceEUR = l.LastPrice.Int()
 	}
 	for _, im := range l.Images {
 		if im.URL != "" && len(d.Images) < 30 {
@@ -181,16 +181,16 @@ func details(l *siteListing) *CarDetails {
 		d.Image = d.Images[0]
 	}
 	for _, ph := range l.PriceHistory {
-		d.PriceHistory = append(d.PriceHistory, PricePoint{PriceEUR: ph.Price, Since: dateOnly(ph.CreatedAt)})
+		d.PriceHistory = append(d.PriceHistory, PricePoint{PriceEUR: ph.Price.Int(), Since: dateOnly(ph.CreatedAt)})
 	}
-	d.Dedup = dedup(d.VIN, l.CarpassURL, d.Make, d.Model, reg, l.Mileage, l.Price, d.Dealer.Postcode)
+	d.Dedup = dedup(d.VIN, l.CarpassURL, d.Make, d.Model, reg, l.Mileage.Int(), l.Price.Int(), d.Dealer.Postcode)
 
 	texts := []textSource{{"version", d.Version}, {"title", cleanText(l.Title, 300)}, {"description", d.Description}}
 	d.HeatPump = heatPumpFlag(d.Make, d.Model, d.Version, d.Year, d.Fuel, d.Equipment, texts)
 	d.TowHitch = detectFlag(d.Equipment, texts, towRe, towNegRe)
 	d.Camera360 = detectFlag(d.Equipment, texts, camRe, camNegRe)
 	d.Battery = detectBattery(texts)
-	d.Warranty = detectWarranty(l.WarrantyMonths, d.Programme, texts)
+	d.Warranty = detectWarranty(l.WarrantyMonths.Int(), d.Programme, texts)
 	return d
 }
 

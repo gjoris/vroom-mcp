@@ -2,6 +2,7 @@ package vroom
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -164,5 +165,18 @@ func TestHeatPumpRules(t *testing.T) {
 	f := heatPumpFlag("Audi", "Q6", "e-tron", 2025, "Electric", nil, []textSource{{"description", "zonder warmtepomp"}})
 	if f.Status != "no" || f.Basis != "listing" {
 		t.Fatalf("%+v", f)
+	}
+}
+
+func TestNumAcceptsStringsAndNull(t *testing.T) {
+	var v struct{ A, B, C, D, E, F num }
+	if err := json.Unmarshal([]byte(`{"A":12.6,"B":"15 990","C":null,"D":"","E":true,"F":-2.6}`), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.A.Int() != 13 || v.B.Int() != 15990 || v.C != 0 || v.D != 0 || v.E != 0 || v.F.Int() != -3 {
+		t.Fatalf("%+v", v)
+	}
+	if ptrInt(nil) != nil {
+		t.Fatal("ptrInt(nil)")
 	}
 }

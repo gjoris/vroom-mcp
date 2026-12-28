@@ -206,13 +206,13 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 		return nil, err
 	}
 
-	res := &SearchResult{Offset: p.Offset, Scanned: len(items), SiteTotal: meta.TotalItems, Truncated: truncated, Origin: origin, Cars: []CarSummary{}}
+	res := &SearchResult{Offset: p.Offset, Scanned: len(items), SiteTotal: meta.TotalItems.Int(), Truncated: truncated, Origin: origin, Cars: []CarSummary{}}
 	model := strings.ToLower(strings.TrimSpace(p.Model))
 	words := strings.Fields(strings.ToLower(p.Query))
 	var matches []CarSummary
 	for _, it := range items {
 		c := summarize(it)
-		s.remember(it.ID, it.Slug)
+		s.remember(it.ID.Int(), it.Slug)
 		if model != "" && !strings.Contains(strings.ToLower(c.Model), model) && !strings.Contains(strings.ToLower(c.Model+" "+c.Version), model) {
 			continue
 		}
@@ -251,7 +251,7 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 	}
 	res.Returned = len(res.Cars)
 	if truncated {
-		res.Notes = append(res.Notes, fmt.Sprintf("only the first %d of %d listings were read; add fuel, make, price or km filters", len(items), meta.TotalItems))
+		res.Notes = append(res.Notes, fmt.Sprintf("only the first %d of %d listings were read; add fuel, make, price or km filters", len(items), meta.TotalItems.Int()))
 	}
 	if origin != nil {
 		res.Notes = append(res.Notes, "distance_km is a straight line from the postcode centroid to the dealer's postcode centroid")
@@ -322,7 +322,7 @@ func (s *Service) scan(ctx context.Context, path string, q url.Values) ([]siteLi
 			meta = lp.Listings.Meta
 		}
 		items = append(items, lp.Listings.Items...)
-		if len(lp.Listings.Items) == 0 || page >= meta.TotalPages {
+		if len(lp.Listings.Items) == 0 || page >= meta.TotalPages.Int() {
 			return items, meta, false, nil
 		}
 		if page >= maxPages {
@@ -441,7 +441,7 @@ func summarize(it siteListItem) CarSummary {
 	km, _ := parseNumber(it.MileageF)
 	reg, year := regDate(it.FirstRegistrationDate)
 	c := CarSummary{
-		ID:                strconv.Itoa(it.ID),
+		ID:                strconv.Itoa(it.ID.Int()),
 		URL:               listingURL(it.Slug),
 		Make:              it.Brand.Name,
 		Model:             it.CarModel.Name,
@@ -450,21 +450,21 @@ func summarize(it siteListItem) CarSummary {
 		MileageKm:         km,
 		FirstRegistration: reg,
 		Year:              year,
-		PowerKW:           it.EnginePowerKW,
-		PowerHP:           it.EnginePowerHP,
+		PowerKW:           it.EnginePowerKW.Int(),
+		PowerHP:           it.EnginePowerHP.Int(),
 		Fuel:              it.FuelType.Name,
 		Body:              it.BodyType.Name,
 		Transmission:      it.Transmission.Name,
 		Color:             it.ExtColor.Name,
-		Condition:         condition(it.VehicleStatus.ID, it.IsNew),
+		Condition:         condition(it.VehicleStatus.ID.Int(), it.IsNew),
 		Programme:         labelName(it.Label),
 		CarpassURL:        it.CarpassURL,
 		Dealer:            dealer(it.Company),
 		SellerType:        sellerType(it.Company),
 	}
 	c.Title = title(c.Make, c.Model, c.Version)
-	if it.LastPrice != nil && *it.LastPrice > price {
-		c.PreviousPriceEUR = *it.LastPrice
+	if it.LastPrice != nil && it.LastPrice.Int() > price {
+		c.PreviousPriceEUR = it.LastPrice.Int()
 	}
 	if len(it.Images) > 0 {
 		c.Image = it.Images[0].URL
@@ -529,8 +529,8 @@ func dealer(c *siteCompany) Dealer {
 		City:     cleanText(c.City, 100),
 		Country:  c.Country,
 		VAT:      c.VATNumber,
-		Rating:   c.Rating,
-		VroomID:  c.ID,
+		Rating:   float64(c.Rating),
+		VroomID:  c.ID.Int(),
 	}
 	if c.PhoneVisible {
 		d.Phone = c.Phone
