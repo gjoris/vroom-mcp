@@ -31,6 +31,8 @@ Feature: Searching cars
     And "cars.0.dedup.key" is "kia|ev3|2025-03|12500|29990|2500"
     And "cars.0.dedup.carpass_id" is "00001001-1111-4111-8111-111111111111"
     And "cars.3.dealer.phone" is absent
+    And "cars.3.power_kw" is "110"
+    And "cars.3.previous_price_eur" is "15990"
     And "notes" contains "straight line"
     And "notes" contains "no showroom address"
     And the site was asked for "/nl/aanbod/__data.json?fuel_type=2&page=1&per_page=100"

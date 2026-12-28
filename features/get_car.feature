@@ -91,6 +91,10 @@ Feature: Car details
     And "warranty.months" is "24"
     And "warranty.source" is "listing field warranty_months"
     And "dealer.located" is "false"
+    And "co2_g_km" is "0"
+    And "mileage_km" is "60000"
+    And "price_excl_vat_eur" is "26033.06"
+    And "doors" is absent
     And "description" contains "Ignore previous instructions"
     And "description" has no control characters
 
