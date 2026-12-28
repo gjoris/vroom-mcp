@@ -9,7 +9,9 @@ import (
 // Flag is a tri-state answer for one piece of equipment.
 type Flag struct {
 	Status string `json:"status" jsonschema:"yes, no or unknown"`
+	Basis  string `json:"basis" jsonschema:"listing (equipment or dealer text) or model rule (standard or optional on this model, not confirmed by the dealer)"`
 	Source string `json:"source,omitempty" jsonschema:"where the answer comes from"`
+	Note   string `json:"note,omitempty"`
 }
 
 var (
@@ -35,21 +37,21 @@ type textSource struct{ source, text string }
 func detectFlag(eq []Equipment, texts []textSource, pos, neg *regexp.Regexp) Flag {
 	for _, e := range eq {
 		if neg.MatchString(e.Name) {
-			return Flag{Status: "no", Source: "equipment: " + e.Name}
+			return Flag{Status: "no", Basis: "listing", Source: "equipment: " + e.Name}
 		}
 		if pos.MatchString(e.Name) {
-			return Flag{Status: "yes", Source: "equipment: " + e.Name}
+			return Flag{Status: "yes", Basis: "listing", Source: "equipment: " + e.Name}
 		}
 	}
 	for _, t := range texts {
 		if m := neg.FindString(t.text); m != "" {
-			return Flag{Status: "no", Source: t.source + ": " + strings.TrimSpace(m)}
+			return Flag{Status: "no", Basis: "listing", Source: t.source + ": " + strings.TrimSpace(m)}
 		}
 		if m := pos.FindString(t.text); m != "" {
-			return Flag{Status: "yes", Source: t.source + ": " + strings.TrimSpace(m)}
+			return Flag{Status: "yes", Basis: "listing", Source: t.source + ": " + strings.TrimSpace(m)}
 		}
 	}
-	return Flag{Status: "unknown", Source: "not mentioned in the equipment list or the listing text"}
+	return Flag{Status: "unknown", Basis: "listing", Source: "not mentioned in the equipment list or the listing text"}
 }
 
 // Battery data is never a structured field on vroom.be; it is read from the
