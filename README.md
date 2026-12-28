@@ -91,6 +91,32 @@ claude mcp add --scope user vroom -- "$(go env GOPATH)/bin/vroom-mcp"
   control characters are stripped from dealer text, which is returned as
   plain data and never interpreted.
 
+## Terms of use and limits
+
+- **Personal use only.** The [vroom.be terms](https://www.vroom.be/nl/gebruiksvoorwaarden)
+  forbid using automated systems to extract data for commercial purposes and
+  collecting information at large scale. This server is meant for one person's
+  own car search: it is throttled, cached and capped per search. Do not use
+  it to copy or republish the site's stock. `robots.txt` allows the pages it
+  reads (`/nl/aanbod`, `/nl/tweedehands-autos/`).
+- **Only professional sellers.** vroom.be lists dealer stock; every one of
+  the 1,900 electric listings checked on 2026-12-28 had a company as seller.
+  `include_private` exists for completeness and only matters if the site ever
+  shows listings without a seller company.
+- **Sellers without a showroom** (online sellers with home delivery, such as
+  Autohero) have no postcode, so they get no `distance_km` and a radius search
+  leaves them out (counted in `excluded_without_address`).
+- **Ids need a search first.** The site has no lookup by listing id
+  (`/nl/tweedehands-autos/<id>` answers HTTP 410), so `get_car` accepts an id
+  only after `search_cars` returned it in the same session; the URL or slug
+  always works.
+- **Equipment and battery come from dealers.** The equipment checklist is
+  often incomplete, vroom.be has no battery or warranty fields for most cars,
+  and state of health or warranty are only found when the dealer writes them
+  in the description. `unknown` means "not stated", not "absent".
+- **Year filter is local.** The site's own age filter has undocumented
+  semantics, so `year_min`/`year_max` are applied to the cars read.
+
 ## Development
 
 ```bash
