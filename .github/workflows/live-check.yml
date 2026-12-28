@@ -1,0 +1,64 @@
+name: live API check
+
+# Detects changes in the undocumented vroom.be page data (SvelteKit
+# __data.json) by running the live stdio test against the real site.
+# Weekly, on demand, and on pull requests that touch the parser, the test or
+# this workflow.
+on:
+  schedule:
+    - cron: "41 6 * * 1" # Mondays 06:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - internal/vroom/**
+      - internal/devalue/**
+      - e2e_test.go
+      - .github/workflows/live-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Unit tests
+        run: go test ./...
+      - name: Live stdio test against www.vroom.be
+        env:
+          VROOM_LIVE: "1"
+        run: go test -run TestLiveStdio -v -count=1 .
+
+  report:
+    needs: live
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the API-change issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create api-check --color B60205 --description "Live API check failed" --force
+          existing=$(gh issue list --label api-check --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Live check failed again: $RUN_URL"
+          else
+            gh issue create --label api-check \
+              --title "Live check failed: vroom.be may have changed its page data" \
+              --body "The scheduled live test failed: $RUN_URL
+
+          Check the run log. If fields were renamed or removed, compare a fresh \`/nl/aanbod/__data.json\` and \`/nl/tweedehands-autos/<slug>/__data.json\` with \`internal/vroom/site.go\` (see README, Fragile parts)."
+          fi
